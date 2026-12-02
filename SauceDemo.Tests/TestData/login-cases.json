@@ -1,0 +1,5 @@
+[
+  {"username":"locked_out_user","password":"secret_sauce","expectedMessage":"Sorry, this user has been locked out."},
+  {"username":"standard_user","password":"wrong_password","expectedMessage":"Username and password do not match any user in this service"},
+  {"username":"","password":"secret_sauce","expectedMessage":"Username is required"}
+]

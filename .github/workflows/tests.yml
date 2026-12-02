@@ -22,8 +22,14 @@ jobs:
         run: dotnet restore SauceDemo.Tests/SauceDemo.Tests.csproj
       - name: Build
         run: dotnet build SauceDemo.Tests/SauceDemo.Tests.csproj --no-restore
-      - name: Run tests
-        run: dotnet test SauceDemo.Tests/SauceDemo.Tests.csproj --no-build --logger "trx;LogFileName=tests.trx"
+      - name: Run the complete suite three consecutive times
+        shell: bash
+        run: |
+          set -e
+          for attempt in 1 2 3; do
+            echo "===== TEST RUN $attempt OF 3 ====="
+            dotnet test SauceDemo.Tests/SauceDemo.Tests.csproj --no-build --results-directory "TestResults/run-$attempt" --logger "trx;LogFileName=tests.trx"
+          done
         env:
           TestSettings__Headless: "true"
       - name: Upload test results and screenshots
@@ -32,6 +38,6 @@ jobs:
         with:
           name: test-results
           path: |
-            **/TestResults/**/*.trx
+            TestResults/**/*.trx
             **/screenshots/**
           if-no-files-found: ignore

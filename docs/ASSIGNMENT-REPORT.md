@@ -1,9 +1,9 @@
 # Báo cáo Assignment — Kiểm thử nâng cao cùng AI (.NET)
 
 ## Thông tin sinh viên
-- Họ và tên: [Sinh viên tự điền]
-- Mã sinh viên: [Sinh viên tự điền]
-- Lớp: [Sinh viên tự điền]
+- Họ và tên: Phạm Hồ Nhất Trung
+- Mã sinh viên: PD12911
+- Lớp: DS21301
 - Môn học: Kiểm thử nâng cao cùng AI (.NET)
 - Repository: https://github.com/0388580298co-dot/asm-m-nnl
 
@@ -50,4 +50,4 @@ Workflow .github/workflows/tests.yml chạy khi push hoặc pull request vào ma
 README đã có hướng dẫn môi trường, lệnh chạy, cấu trúc và liên kết tài liệu. Sinh viên cần tự hoàn thiện mô tả profile, ghim repository và chụp ảnh profile thật.
 
 ## Kết luận
-Framework và pipeline tự động đã được khởi tạo, build/test thành công trên GitHub Actions và có luồng checkout được merge. Các mục cần sinh viên bổ sung bằng chứng thật gồm thông tin cá nhân, ảnh chụp test chạy 3 lần, ảnh profile, số liệu thời gian tuần tự/song song và phiên thẩm định AI có ghi nhận lỗi thực tế.
+Framework và pipeline tự động đã được khởi tạo, build/test thành công trên GitHub Actions và có luồng checkout được merge. Các mục cần sinh viên bổ sung bằng chứng thật gồm ảnh chụp test chạy 3 lần, ảnh profile, số liệu thời gian tuần tự/song song và phiên thẩm định AI có ghi nhận lỗi thực tế.

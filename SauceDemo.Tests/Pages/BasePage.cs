@@ -14,12 +14,20 @@ public abstract class BasePage
     protected IWebElement Find(By locator) => _wait.Until(d =>
     {
         var element = d.FindElement(locator);
-        return element.Displayed && element.Enabled ? element : null;
+        return element.Displayed ? element : null;
     });
-    protected void Click(By locator) => Find(locator).Click();
+    protected void Click(By locator) => _wait.Until(d =>
+    {
+        var element = d.FindElement(locator);
+        return element.Displayed && element.Enabled ? element : null;
+    }).Click();
     protected void Type(By locator, string value)
     {
-        var element = Find(locator);
+        var element = _wait.Until(d =>
+        {
+            var found = d.FindElement(locator);
+            return found.Displayed && found.Enabled ? found : null;
+        });
         element.Clear();
         element.SendKeys(value);
     }

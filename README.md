@@ -58,3 +58,10 @@ Khi test thất bại, framework tự lưu ảnh màn hình trong thư mục scr
 
 ## Bằng chứng assignment
 Ảnh chạy thực tế 3 lần, kết quả CI xanh/đỏ, Pull Request đã merge và ảnh GitHub profile cần được bổ sung sau khi thực hiện trên môi trường thật. Không dùng ảnh minh họa giả làm bằng chứng.
+
+## Tài liệu assignment
+- Báo cáo: [docs/ASSIGNMENT-REPORT.md](docs/ASSIGNMENT-REPORT.md)
+- Thẩm định AI: [docs/AI-REVIEW.md](docs/AI-REVIEW.md)
+- Kết quả CI và bằng chứng: [docs/CI-RESULTS.md](docs/CI-RESULTS.md)
+
+CI hiện cấu hình chạy toàn bộ suite 3 lần liên tiếp trên mỗi push/PR vào main và lưu TRX artifacts. Xem tab Actions để kiểm tra lần chạy mới nhất.

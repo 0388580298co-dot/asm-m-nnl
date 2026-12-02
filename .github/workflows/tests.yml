@@ -1,0 +1,37 @@
+name: Selenium NUnit Tests
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+      - name: Restore
+        run: dotnet restore SauceDemo.Tests/SauceDemo.Tests.csproj
+      - name: Build
+        run: dotnet build SauceDemo.Tests/SauceDemo.Tests.csproj --no-restore
+      - name: Run tests
+        run: dotnet test SauceDemo.Tests/SauceDemo.Tests.csproj --no-build --logger "trx;LogFileName=tests.trx"
+        env:
+          TestSettings__Headless: "true"
+      - name: Upload test results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            **/TestResults/**/*.trx
+            **/screenshots/**
+          if-no-files-found: ignore

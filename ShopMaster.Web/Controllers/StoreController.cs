@@ -136,16 +136,26 @@ public class StoreController(ApplicationDbContext db, UserManager<ApplicationUse
     {
         var lines = cart.Get(); if (lines.Count == 0) return RedirectToAction(nameof(Cart));
         if (!ModelState.IsValid) return View(model);
+        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         var order = new Order { UserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value, CustomerName = model.CustomerName, Phone = model.Phone, Address = model.Address, Note = model.Note };
         foreach (var line in lines)
         {
-            var product = await db.Products.FindAsync(line.ProductId);
-            if (product is null || !product.IsActive || product.Stock < line.Quantity) { ModelState.AddModelError("", "Tồn kho không đủ cho " + line.Name); return View(model); }
+            var product = await db.Products.FirstOrDefaultAsync(x => x.Id == line.ProductId);
+            if (product is null || !product.IsActive || product.Stock < line.Quantity)
+            {
+                await transaction.RollbackAsync();
+                ModelState.AddModelError("", "Tồn kho không đủ cho " + line.Name + ". Vui lòng cập nhật giỏ hàng.");
+                return View(model);
+            }
             product.Stock -= line.Quantity;
             order.Items.Add(new OrderItem { ProductId = product.Id, ProductName = product.Name, Quantity = line.Quantity, UnitPrice = product.Price });
             order.TotalAmount += product.Price * line.Quantity;
         }
-        db.Orders.Add(order); await db.SaveChangesAsync(); cart.Clear(); return RedirectToAction(nameof(Success), new { id = order.Id });
+        db.Orders.Add(order);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        cart.Clear();
+        return RedirectToAction(nameof(Success), new { id = order.Id });
     }
     [Microsoft.AspNetCore.Authorization.Authorize] public async Task<IActionResult> Success(int id)
     {

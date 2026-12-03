@@ -10,7 +10,7 @@ namespace ShopMaster.Web.Controllers;
 
 public class StoreController(ApplicationDbContext db, UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn, CartService cart) : Controller
 {
-    public async Task<IActionResult> Index(string? q, int? categoryId, string? sort)
+    public async Task<IActionResult> Index(string? q, int? categoryId, string? sort, int page = 1)
     {
         var products = db.Products.Include(x => x.Category).Where(x => x.IsActive).AsQueryable();
         if (!string.IsNullOrWhiteSpace(q)) products = products.Where(x => x.Name.Contains(q) || x.Description.Contains(q));
@@ -22,10 +22,15 @@ public class StoreController(ApplicationDbContext db, UserManager<ApplicationUse
             "name" => products.OrderBy(x => x.Name),
             _ => products.OrderByDescending(x => x.CreatedAt)
         };
+        const int pageSize = 12;
+        var totalProducts = await products.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalProducts / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
         ViewBag.Categories = await db.Categories.OrderBy(x => x.Name).ToListAsync();
         ViewBag.Query = q; ViewBag.CategoryId = categoryId; ViewBag.Sort = sort;
-        ViewBag.ProductCount = await products.CountAsync();
-        return View(await products.ToListAsync());
+        ViewBag.ProductCount = totalProducts; ViewBag.Page = page; ViewBag.TotalPages = totalPages;
+        ViewBag.PageSize = pageSize;
+        return View(await products.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync());
     }
 
     public async Task<IActionResult> Details(int id)
@@ -75,11 +80,29 @@ public class StoreController(ApplicationDbContext db, UserManager<ApplicationUse
         cart.Save(lines); TempData["Success"] = "Đã thêm vào giỏ hàng."; return RedirectToAction(nameof(Cart));
     }
     public IActionResult Cart() => View(cart.Get());
-    [HttpPost, ValidateAntiForgeryToken] public IActionResult UpdateCart(int id, int quantity)
+    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> UpdateCart(int id, int quantity)
     {
         var lines = cart.Get(); var line = lines.FirstOrDefault(x => x.ProductId == id);
-        if (line is not null) { if (quantity <= 0) lines.Remove(line); else line.Quantity = Math.Min(99, quantity); }
+        if (line is not null)
+        {
+            if (quantity <= 0) lines.Remove(line);
+            else
+            {
+                var product = await db.Products.FindAsync(id);
+                if (product is null || !product.IsActive || product.Stock < quantity)
+                    TempData["Error"] = "Số lượng yêu cầu vượt quá tồn kho hiện tại.";
+                else { line.Quantity = quantity; line.Price = product.Price; line.Name = product.Name; line.ImageUrl = product.ImageUrl; }
+            }
+        }
         cart.Save(lines); return RedirectToAction(nameof(Cart));
+    }
+
+    [Microsoft.AspNetCore.Authorization.Authorize]
+    public async Task<IActionResult> MyOrders()
+    {
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value;
+        var orders = await db.Orders.Include(x => x.Items).Where(x => x.UserId == userId).OrderByDescending(x => x.CreatedAt).ToListAsync();
+        return View(orders);
     }
     [Microsoft.AspNetCore.Authorization.Authorize, HttpGet] public IActionResult Checkout() => cart.Get().Count == 0 ? RedirectToAction(nameof(Cart)) : View(new CheckoutViewModel());
     [Microsoft.AspNetCore.Authorization.Authorize, HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Checkout(CheckoutViewModel model)

@@ -1,18 +1,108 @@
-using Microsoft.AspNetCore.Mvc;using Microsoft.AspNetCore.Identity;using Microsoft.EntityFrameworkCore;using ShopMaster.Web.Data;using ShopMaster.Web.Models;using ShopMaster.Web.Services;using ShopMaster.Web.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using ShopMaster.Web.Data;
+using ShopMaster.Web.Models;
+using ShopMaster.Web.Services;
+using ShopMaster.Web.ViewModels;
+
 namespace ShopMaster.Web.Controllers;
-public class StoreController(ApplicationDbContext db,UserManager<ApplicationUser> users,SignInManager<ApplicationUser> signIn,CartService cart):Controller{
-public async Task<IActionResult> Index(string? q,int? categoryId){var z=db.Products.Include(x=>x.Category).Where(x=>x.IsActive).AsQueryable();if(!string.IsNullOrWhiteSpace(q))z=z.Where(x=>x.Name.Contains(q));if(categoryId.HasValue)z=z.Where(x=>x.CategoryId==categoryId);ViewBag.Categories=await db.Categories.ToListAsync();ViewBag.Query=q;ViewBag.CategoryId=categoryId;return View(await z.ToListAsync());}
-public async Task<IActionResult> Details(int id){var p=await db.Products.Include(x=>x.Category).FirstOrDefaultAsync(x=>x.Id==id&&x.IsActive);return p is null?NotFound():View(p);}
-[HttpGet]public IActionResult Login()=>View(new LoginViewModel());
-[HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> Login(LoginViewModel m){if(!ModelState.IsValid)return View(m);var r=await signIn.PasswordSignInAsync(m.Email,m.Password,m.RememberMe,true);if(r.Succeeded){var u=await users.FindByEmailAsync(m.Email);return Redirect(u!=null&&await users.IsInRoleAsync(u,"Admin")?"/Admin/Admin/Dashboard":"/");}ModelState.AddModelError("","Email hoặc mật khẩu không đúng.");return View(m);}
-[HttpGet]public IActionResult Register()=>View(new RegisterViewModel());
-[HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> Register(RegisterViewModel m){if(!ModelState.IsValid)return View(m);var u=new ApplicationUser{UserName=m.Email,Email=m.Email,FullName=m.FullName};var r=await users.CreateAsync(u,m.Password);if(r.Succeeded){await users.AddToRoleAsync(u,"Customer");await signIn.SignInAsync(u,false);return RedirectToAction(nameof(Index));}foreach(var e in r.Errors)ModelState.AddModelError("",e.Description);return View(m);}
-[HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> Logout(){await signIn.SignOutAsync();return RedirectToAction(nameof(Index));}
-[HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> Add(int id,int quantity=1){var p=await db.Products.FindAsync(id);if(p is null||!p.IsActive)return NotFound();if(p.Stock<1){TempData["Error"]="Sản phẩm đã hết hàng.";return RedirectToAction(nameof(Index));}var a=cart.Get();var l=a.FirstOrDefault(x=>x.ProductId==id);if(l==null)a.Add(new CartLine{ProductId=id,Name=p.Name,Price=p.Price,ImageUrl=p.ImageUrl,Quantity=Math.Clamp(quantity,1,p.Stock)});else l.Quantity=Math.Min(p.Stock,l.Quantity+Math.Max(1,quantity));cart.Save(a);TempData["Success"]="Đã thêm vào giỏ hàng.";return RedirectToAction(nameof(Cart));}
-public IActionResult Cart()=>View(cart.Get());
-[HttpPost,ValidateAntiForgeryToken]public IActionResult UpdateCart(int id,int quantity){var a=cart.Get();var l=a.FirstOrDefault(x=>x.ProductId==id);if(l!=null){if(quantity<=0)a.Remove(l);else l.Quantity=Math.Min(99,quantity);}cart.Save(a);return RedirectToAction(nameof(Cart));}
-[Microsoft.AspNetCore.Authorization.Authorize,HttpGet]public IActionResult Checkout()=>cart.Get().Count==0?RedirectToAction(nameof(Cart)):View(new CheckoutViewModel());
-[Microsoft.AspNetCore.Authorization.Authorize,HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> Checkout(CheckoutViewModel m){var a=cart.Get();if(a.Count==0)return RedirectToAction(nameof(Cart));if(!ModelState.IsValid)return View(m);var order=new Order{UserId=User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value,CustomerName=m.CustomerName,Phone=m.Phone,Address=m.Address,Note=m.Note};foreach(var l in a){var p=await db.Products.FindAsync(l.ProductId);if(p==null||!p.IsActive||p.Stock<l.Quantity){ModelState.AddModelError("","Tồn kho không đủ cho "+l.Name);return View(m);}p.Stock-=l.Quantity;order.Items.Add(new OrderItem{ProductId=p.Id,ProductName=p.Name,Quantity=l.Quantity,UnitPrice=p.Price});order.TotalAmount+=p.Price*l.Quantity;}db.Orders.Add(order);await db.SaveChangesAsync();cart.Clear();return RedirectToAction(nameof(Success),new{id=order.Id});}
-[Microsoft.AspNetCore.Authorization.Authorize]public async Task<IActionResult> Success(int id){var uid=User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value;var o=await db.Orders.Include(x=>x.Items).FirstOrDefaultAsync(x=>x.Id==id&&(x.UserId==uid||User.IsInRole("Admin")));return o is null?NotFound():View(o);}
-public IActionResult AccessDenied()=>View();public IActionResult Error()=>View();
+
+public class StoreController(ApplicationDbContext db, UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn, CartService cart) : Controller
+{
+    public async Task<IActionResult> Index(string? q, int? categoryId, string? sort)
+    {
+        var products = db.Products.Include(x => x.Category).Where(x => x.IsActive).AsQueryable();
+        if (!string.IsNullOrWhiteSpace(q)) products = products.Where(x => x.Name.Contains(q) || x.Description.Contains(q));
+        if (categoryId.HasValue) products = products.Where(x => x.CategoryId == categoryId.Value);
+        products = sort switch
+        {
+            "price-asc" => products.OrderBy(x => x.Price),
+            "price-desc" => products.OrderByDescending(x => x.Price),
+            "name" => products.OrderBy(x => x.Name),
+            _ => products.OrderByDescending(x => x.CreatedAt)
+        };
+        ViewBag.Categories = await db.Categories.OrderBy(x => x.Name).ToListAsync();
+        ViewBag.Query = q; ViewBag.CategoryId = categoryId; ViewBag.Sort = sort;
+        ViewBag.ProductCount = await products.CountAsync();
+        return View(await products.ToListAsync());
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var product = await db.Products.Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
+        return product is null ? NotFound() : View(product);
+    }
+
+    [HttpGet] public IActionResult Login() => View(new LoginViewModel());
+    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Login(LoginViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+        var result = await signIn.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, true);
+        if (result.Succeeded)
+        {
+            var user = await users.FindByEmailAsync(model.Email);
+            return Redirect(user != null && await users.IsInRoleAsync(user, "Admin") ? "/Admin/Admin/Dashboard" : "/");
+        }
+        ModelState.AddModelError("", "Email hoặc mật khẩu không đúng.");
+        return View(model);
+    }
+    [HttpGet] public IActionResult Register() => View(new RegisterViewModel());
+    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Register(RegisterViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+        var user = new ApplicationUser { UserName = model.Email, Email = model.Email, FullName = model.FullName };
+        var result = await users.CreateAsync(user, model.Password);
+        if (result.Succeeded)
+        {
+            await users.AddToRoleAsync(user, "Customer");
+            await signIn.SignInAsync(user, false);
+            return RedirectToAction(nameof(Index));
+        }
+        foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+        return View(model);
+    }
+    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Logout() { await signIn.SignOutAsync(); return RedirectToAction(nameof(Index)); }
+
+    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Add(int id, int quantity = 1)
+    {
+        var product = await db.Products.FindAsync(id);
+        if (product is null || !product.IsActive) return NotFound();
+        if (product.Stock < 1) { TempData["Error"] = "Sản phẩm đã hết hàng."; return RedirectToAction(nameof(Index)); }
+        var lines = cart.Get(); var line = lines.FirstOrDefault(x => x.ProductId == id);
+        if (line is null) lines.Add(new CartLine { ProductId = id, Name = product.Name, Price = product.Price, ImageUrl = product.ImageUrl, Quantity = Math.Clamp(quantity, 1, product.Stock) });
+        else line.Quantity = Math.Min(product.Stock, line.Quantity + Math.Max(1, quantity));
+        cart.Save(lines); TempData["Success"] = "Đã thêm vào giỏ hàng."; return RedirectToAction(nameof(Cart));
+    }
+    public IActionResult Cart() => View(cart.Get());
+    [HttpPost, ValidateAntiForgeryToken] public IActionResult UpdateCart(int id, int quantity)
+    {
+        var lines = cart.Get(); var line = lines.FirstOrDefault(x => x.ProductId == id);
+        if (line is not null) { if (quantity <= 0) lines.Remove(line); else line.Quantity = Math.Min(99, quantity); }
+        cart.Save(lines); return RedirectToAction(nameof(Cart));
+    }
+    [Microsoft.AspNetCore.Authorization.Authorize, HttpGet] public IActionResult Checkout() => cart.Get().Count == 0 ? RedirectToAction(nameof(Cart)) : View(new CheckoutViewModel());
+    [Microsoft.AspNetCore.Authorization.Authorize, HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Checkout(CheckoutViewModel model)
+    {
+        var lines = cart.Get(); if (lines.Count == 0) return RedirectToAction(nameof(Cart));
+        if (!ModelState.IsValid) return View(model);
+        var order = new Order { UserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value, CustomerName = model.CustomerName, Phone = model.Phone, Address = model.Address, Note = model.Note };
+        foreach (var line in lines)
+        {
+            var product = await db.Products.FindAsync(line.ProductId);
+            if (product is null || !product.IsActive || product.Stock < line.Quantity) { ModelState.AddModelError("", "Tồn kho không đủ cho " + line.Name); return View(model); }
+            product.Stock -= line.Quantity;
+            order.Items.Add(new OrderItem { ProductId = product.Id, ProductName = product.Name, Quantity = line.Quantity, UnitPrice = product.Price });
+            order.TotalAmount += product.Price * line.Quantity;
+        }
+        db.Orders.Add(order); await db.SaveChangesAsync(); cart.Clear(); return RedirectToAction(nameof(Success), new { id = order.Id });
+    }
+    [Microsoft.AspNetCore.Authorization.Authorize] public async Task<IActionResult> Success(int id)
+    {
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value;
+        var order = await db.Orders.Include(x => x.Items).FirstOrDefaultAsync(x => x.Id == id && (x.UserId == userId || User.IsInRole("Admin")));
+        return order is null ? NotFound() : View(order);
+    }
+    public IActionResult AccessDenied() => View();
+    public IActionResult Error() => View();
 }

@@ -1,3 +1,29 @@
 @model IEnumerable<Product>
-@{ViewData["Title"]="Cửa hàng";}
-<section class="hero rounded-4 p-4 p-lg-5 mb-5"><span class="badge text-bg-warning mb-3">MUA SẮM THÔNG MINH</span><h1 class="display-4 fw-bold text-white">Mọi lựa chọn tốt,<br/>trong một nơi.</h1><p class="lead text-white-50">Khám phá sản phẩm chất lượng với trải nghiệm mua sắm tiện lợi.</p></section><div class="d-flex flex-wrap justify-content-between gap-3 mb-4"><h2 class="fw-bold">Sản phẩm</h2><form method="get" class="d-flex gap-2"><input name="q" value="@ViewBag.Query" class="form-control" placeholder="Tìm sản phẩm"/><select name="categoryId" class="form-select"><option value="">Tất cả danh mục</option>@foreach(Category c in ViewBag.Categories){<option value="@c.Id" selected="@(ViewBag.CategoryId==c.Id)">@c.Name</option>}</select><button class="btn btn-primary">Lọc</button></form></div><div class="row g-4">@foreach(var p in Model){<div class="col-6 col-md-4 col-lg-3"><partial name="_ProductCard" model="p"/></div>}</div>
+@{
+    ViewData["Title"] = "Cửa hàng";
+    var categories = ViewBag.Categories as IEnumerable<Category> ?? Enumerable.Empty<Category>();
+}
+<section class="hero rounded-4 p-4 p-lg-5 mb-5">
+    <span class="badge rounded-pill text-bg-warning mb-3">SHOPMASTER · MUA SẮM THÔNG MINH</span>
+    <h1 class="display-4 fw-bold text-white">Chọn điều bạn thích.<br />Giao tận nơi.</h1>
+    <p class="lead text-white-50 mb-4">Khám phá bộ sưu tập sản phẩm đa dạng, giá tốt và trải nghiệm mua sắm tiện lợi.</p>
+    <a href="#catalog" class="btn btn-warning btn-lg fw-semibold">Khám phá ngay <i class="bi bi-arrow-right"></i></a>
+    <div class="hero-perks mt-4 d-flex flex-wrap gap-4 text-white-50 small">
+        <span><i class="bi bi-shield-check text-warning"></i> Mua sắm an tâm</span>
+        <span><i class="bi bi-box-seam text-warning"></i> Cập nhật tồn kho</span>
+        <span><i class="bi bi-cart-check text-warning"></i> Đặt hàng dễ dàng</span>
+    </div>
+</section>
+<section id="catalog">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+        <div><span class="eyebrow">BỘ SƯU TẬP</span><h2 class="fw-bold mb-1">Sản phẩm nổi bật</h2><p class="text-secondary mb-0">@ViewBag.ProductCount sản phẩm đang được mở bán</p></div>
+        <form method="get" class="catalog-filter">
+            <div class="input-group"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span><input name="q" value="@ViewBag.Query" class="form-control" placeholder="Tìm tên hoặc mô tả..." /></div>
+            <select name="categoryId" class="form-select"><option value="">Tất cả danh mục</option>@foreach (var category in categories) { <option value="@category.Id" selected="@(ViewBag.CategoryId == category.Id)">@category.Name</option> }</select>
+            <select name="sort" class="form-select"><option value="">Mới nhất</option><option value="price-asc" selected="@(ViewBag.Sort as string == "price-asc")">Giá thấp đến cao</option><option value="price-desc" selected="@(ViewBag.Sort as string == "price-desc")">Giá cao đến thấp</option><option value="name" selected="@(ViewBag.Sort as string == "name")">Tên A–Z</option></select>
+            <button class="btn btn-primary px-4">Lọc</button>
+        </form>
+    </div>
+    @if (!Model.Any()) { <div class="empty-state text-center py-5"><i class="bi bi-search display-5 text-secondary"></i><h3 class="mt-3">Không tìm thấy sản phẩm</h3><p class="text-secondary">Thử từ khóa hoặc danh mục khác nhé.</p><a asp-action="Index" class="btn btn-outline-primary">Xóa bộ lọc</a></div> }
+    else { <div class="row g-4">@foreach (var product in Model) { <div class="col-6 col-md-4 col-xl-3"><partial name="_ProductCard" model="product" /></div> }</div> }
+</section>

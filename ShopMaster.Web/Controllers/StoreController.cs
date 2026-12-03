@@ -8,7 +8,7 @@ using ShopMaster.Web.ViewModels;
 
 namespace ShopMaster.Web.Controllers;
 
-public class StoreController(ApplicationDbContext db, UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn, CartService cart) : Controller
+public class StoreController(ApplicationDbContext db, UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn, CartService cart, WishlistService wishlist) : Controller
 {
     public async Task<IActionResult> Index(string? q, int? categoryId, string? sort, int page = 1)
     {
@@ -29,14 +29,41 @@ public class StoreController(ApplicationDbContext db, UserManager<ApplicationUse
         ViewBag.Categories = await db.Categories.OrderBy(x => x.Name).ToListAsync();
         ViewBag.Query = q; ViewBag.CategoryId = categoryId; ViewBag.Sort = sort;
         ViewBag.ProductCount = totalProducts; ViewBag.Page = page; ViewBag.TotalPages = totalPages;
-        ViewBag.PageSize = pageSize;
+        ViewBag.PageSize = pageSize; ViewBag.WishlistIds = wishlist.Get();
         return View(await products.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync());
     }
 
     public async Task<IActionResult> Details(int id)
     {
         var product = await db.Products.Include(x => x.Category).FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
-        return product is null ? NotFound() : View(product);
+        if (product is null) return NotFound(); ViewBag.IsWishlisted = wishlist.Contains(id); return View(product);
+    }
+
+
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+    public async Task<IActionResult> Wishlist()
+    {
+        var ids = wishlist.Get();
+        var products = await db.Products.Include(x => x.Category).Where(x => ids.Contains(x.Id) && x.IsActive).ToListAsync();
+        ViewBag.WishlistIds = ids;
+        return View(products);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult ToggleWishlist(int id, string? returnUrl)
+    {
+        var added = wishlist.Toggle(id);
+        TempData[added ? "Success" : "Info"] = added ? "Đã thêm vào danh sách yêu thích." : "Đã xóa khỏi danh sách yêu thích.";
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
+        return RedirectToAction(nameof(Wishlist));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult RemoveWishlist(int id)
+    {
+        wishlist.Remove(id);
+        TempData["Success"] = "Đã xóa sản phẩm khỏi danh sách yêu thích.";
+        return RedirectToAction(nameof(Wishlist));
     }
 
     [HttpGet] public IActionResult Login() => View(new LoginViewModel());

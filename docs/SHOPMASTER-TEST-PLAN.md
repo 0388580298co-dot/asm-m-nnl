@@ -29,3 +29,11 @@ Ghi PASS/FAIL và ảnh minh chứng sau khi thực thi thật; tài liệu này
 | TC25 | Dashboard có đơn hoàn tất trong 7 ngày | Biểu đồ hiển thị doanh thu theo ngày |
 | TC26 | Dashboard có sản phẩm tồn kho thấp | Hiển thị đúng số sản phẩm sắp hết và hết hàng |
 | TC27 | Dashboard chưa có đơn hàng | Hiển thị thông báo chưa có đơn, không lỗi trang |
+| TC28 | Đăng nhập sai liên tiếp quá giới hạn | Tài khoản bị khóa tạm thời theo cấu hình Identity |
+| TC29 | Gửi nhiều yêu cầu đăng nhập trong 1 phút từ cùng IP | Bị giới hạn tốc độ với HTTP 429 khi vượt ngưỡng |
+| TC30 | Kiểm tra cookie đăng nhập và session trên HTTPS | Cookie HttpOnly, Secure và SameSite phù hợp |
+| TC31 | Đặt hàng khi tồn kho đã giảm ở phiên khác | Không tạo đơn; giỏ hàng được yêu cầu cập nhật |
+| TC32 | Hai yêu cầu mua cùng lúc tranh sản phẩm tồn kho thấp | Không bán vượt tồn kho; giao dịch không tạo đơn dở dang |
+| TC33 | Admin hủy đơn chưa hủy | Tồn kho được hoàn lại đúng một lần |
+| TC34 | Admin thử chuyển đơn đã hủy sang trạng thái khác | Từ chối thao tác; tồn kho không bị cộng/trừ lần nữa |
+| TC35 | Xóa đơn đã hủy | Không hoàn kho lần thứ hai |

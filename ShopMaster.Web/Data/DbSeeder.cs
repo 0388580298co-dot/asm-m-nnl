@@ -39,7 +39,7 @@ public static class DbSeeder
             ("Bàn phím cơ Mini 68", "Công nghệ", "Bàn phím cơ layout nhỏ gọn, phù hợp góc làm việc hiện đại.", 699000, 22, "photo-1587829741301-dc798b83add3"),
             ("Loa Bluetooth Pocket", "Công nghệ", "Loa di động kết nối Bluetooth, thiết kế nhỏ gọn.", 529000, 19, "photo-1608043152269-423dbba4e7e1"),
             ("Đế sạc không dây FastCharge", "Công nghệ", "Đế sạc không dây tiện dụng cho bàn làm việc.", 249000, 30, "photo-1586953208448-b95a79798f07"),
-            ("Đèn bàn LED học tập", "Gia dụng", "Đèn LED ánh sáng dịu, nhiều mức điều chỉnh độ sáng.", 319000, 26, "photo-150 Lum"),
+            ("Đèn bàn LED học tập", "Gia dụng", "Đèn LED ánh sáng dịu, nhiều mức điều chỉnh độ sáng.", 319000, 26, "photo-1507473885765-e6ed057f782c"),
             ("Bình giữ nhiệt inox 500ml", "Gia dụng", "Bình giữ nhiệt hai lớp, tiện mang đi học và đi làm.", 159000, 42, "photo-1602143407151-7111542de6e8"),
             ("Ly sứ Minimal", "Gia dụng", "Ly sứ phong cách tối giản dùng cho cà phê và trà.", 89000, 60, "photo-1514228742587-6b1558fcca3d"),
             ("Hộp cơm văn phòng", "Gia dụng", "Hộp cơm nhiều ngăn, tiện chuẩn bị bữa ăn.", 139000, 31, "photo-1543168256-418811576931"),

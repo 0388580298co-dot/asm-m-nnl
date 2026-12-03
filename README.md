@@ -43,3 +43,12 @@ dotnet run --project ShopMaster.Web/ShopMaster.Web.csproj
 Connection string mặc định dùng SQL Server LocalDB. Đảm bảo LocalDB/SQL Server đã cài. Xem [hướng dẫn cài đặt](docs/SHOPMASTER-SETUP.md) và [kế hoạch kiểm thử](docs/SHOPMASTER-TEST-PLAN.md).
 
 > Lưu ý: đây là dự án học tập. Cần chạy build, kiểm thử toàn bộ luồng trên máy có .NET 8 và SQL Server trước khi nộp hoặc triển khai công khai. Chưa tích hợp cổng thanh toán thật, email/SMS, vận chuyển hoặc lưu ảnh lên cloud.
+
+### Bảo mật và độ an toàn giao dịch
+
+- Identity khóa tài khoản tạm thời sau 5 lần đăng nhập sai; giới hạn tốc độ endpoint đăng nhập/đăng ký theo IP (10 yêu cầu/phút).
+- Cookie xác thực và Session bật HttpOnly, Secure, SameSite; cookie đăng nhập có thời hạn 8 giờ và sliding expiration.
+- Bổ sung response headers: X-Content-Type-Options, X-Frame-Options, Referrer-Policy và Permissions-Policy.
+- Checkout dùng transaction mức Serializable để kiểm tra tồn kho và tạo đơn trong cùng giao dịch, tránh tạo đơn dở dang và bán vượt tồn kho trong các yêu cầu đồng thời.
+- Hủy đơn hoàn kho một lần; không cho mở lại đơn đã hủy; xóa đơn đã hủy không hoàn kho lần thứ hai.
+- Các test case hồi quy bảo mật và tồn kho được bổ sung trong docs/SHOPMASTER-TEST-PLAN.md.

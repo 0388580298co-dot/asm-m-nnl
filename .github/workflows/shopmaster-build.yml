@@ -1,0 +1,27 @@
+name: ShopMaster .NET 8 Build
+on:
+  push:
+    branches: [main, feature/shopmaster-dotnet1]
+    paths:
+      - 'ShopMaster.Web/**'
+      - '.github/workflows/shopmaster-build.yml'
+  pull_request:
+    paths:
+      - 'ShopMaster.Web/**'
+      - '.github/workflows/shopmaster-build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore ShopMaster.Web/ShopMaster.Web.csproj
+      - name: Build
+        run: dotnet build ShopMaster.Web/ShopMaster.Web.csproj --configuration Release --no-restore

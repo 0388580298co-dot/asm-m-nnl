@@ -1,0 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+namespace ShopMaster.Web.ViewModels;
+public class LoginViewModel{[Required,EmailAddress]public string Email{get;set;}=string.Empty;[Required,DataType(DataType.Password)]public string Password{get;set;}=string.Empty;public bool RememberMe{get;set;}}
+public class RegisterViewModel{[Required,StringLength(100)]public string FullName{get;set;}=string.Empty;[Required,EmailAddress]public string Email{get;set;}=string.Empty;[Required,StringLength(30,MinimumLength=8),DataType(DataType.Password)]public string Password{get;set;}=string.Empty;[Required,Compare(nameof(Password)),DataType(DataType.Password)]public string ConfirmPassword{get;set;}=string.Empty;}
+public class CheckoutViewModel{[Required,StringLength(150)]public string CustomerName{get;set;}=string.Empty;[Required,Phone,StringLength(30)]public string Phone{get;set;}=string.Empty;[Required,StringLength(300)]public string Address{get;set;}=string.Empty;[StringLength(1000)]public string? Note{get;set;}}

@@ -1,0 +1,2 @@
+@model Order
+@{ViewData["Title"]="Đặt hàng thành công";}<div class="text-center py-5"><i class="bi bi-check-circle-fill text-success display-1"></i><h1>Đặt hàng thành công!</h1><p>Mã đơn #@Model.Id · Tổng tiền @Model.TotalAmount.ToString("N0") ₫</p><a asp-action="Index" class="btn btn-primary">Tiếp tục mua sắm</a></div>

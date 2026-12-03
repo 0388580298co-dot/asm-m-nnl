@@ -22,6 +22,8 @@ Choose ShopMaster.sln in Visual Studio when working on Assignment .NET 1. Choose
 
 - Trang cửa hàng hỗ trợ tìm kiếm, lọc danh mục, sắp xếp và phân trang 12 sản phẩm/trang.
 - Giỏ hàng lưu trong session; cập nhật số lượng có kiểm tra tồn kho.
+- Danh sách sản phẩm yêu thích (Wishlist) lưu theo session trình duyệt; thêm/bỏ yêu thích từ thẻ sản phẩm và trang chi tiết.
+
 - Khách hàng đăng nhập có thể xem lịch sử đơn hàng của chính mình.
 - Khu vực Admin được bảo vệ bằng role Admin, gồm dashboard, sản phẩm, danh mục và đơn hàng.
 - DbSeeder khởi tạo 7 danh mục và 40 sản phẩm mẫu theo tên; không thêm trùng sản phẩm đã có.

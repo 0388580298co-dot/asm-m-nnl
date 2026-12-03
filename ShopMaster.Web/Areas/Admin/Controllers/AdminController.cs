@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;using Microsoft.AspNetCore.Mvc;using Mi
 namespace ShopMaster.Web.Areas.Admin.Controllers;
 [Area("Admin"),Authorize(Roles="Admin")]public class AdminController(ApplicationDbContext db):Controller{
 public async Task<IActionResult> Dashboard(){ViewBag.Products=await db.Products.CountAsync();ViewBag.Categories=await db.Categories.CountAsync();ViewBag.Orders=await db.Orders.CountAsync();ViewBag.Revenue=await db.Orders.Where(x=>x.Status==OrderStatus.Completed).SumAsync(x=>(decimal?)x.TotalAmount)??0;return View();}
-public async Task<IActionResult> Products(){return View(await db.Products.Include(x=>x.Category).ToListAsync());}
+public async Task<IActionResult> Products()=>View(await db.Products.Include(x=>x.Category).ToListAsync());
 [HttpGet]public async Task<IActionResult> ProductCreate(){ViewBag.Categories=await db.Categories.ToListAsync();return View(new Product());}
 [HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> ProductCreate(Product m){if(!ModelState.IsValid){ViewBag.Categories=await db.Categories.ToListAsync();return View(m);}db.Products.Add(m);await db.SaveChangesAsync();return RedirectToAction(nameof(Products));}
 [HttpGet]public async Task<IActionResult> ProductEdit(int id){var p=await db.Products.FindAsync(id);if(p==null)return NotFound();ViewBag.Categories=await db.Categories.ToListAsync();return View(p);}
@@ -16,4 +16,5 @@ public async Task<IActionResult> Categories()=>View(await db.Categories.Include(
 [HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> CategoryDelete(int id){var c=await db.Categories.Include(x=>x.Products).FirstOrDefaultAsync(x=>x.Id==id);if(c==null)return NotFound();if(c.Products.Any()){TempData["Error"]="Danh mục còn sản phẩm, không thể xóa.";return RedirectToAction(nameof(Categories));}db.Categories.Remove(c);await db.SaveChangesAsync();return RedirectToAction(nameof(Categories));}
 public async Task<IActionResult> Orders()=>View(await db.Orders.OrderByDescending(x=>x.CreatedAt).ToListAsync());
 [HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> SetOrderStatus(int id,OrderStatus status){var o=await db.Orders.FindAsync(id);if(o==null)return NotFound();o.Status=status;await db.SaveChangesAsync();return RedirectToAction(nameof(Orders));}
+[HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> OrderDelete(int id){var o=await db.Orders.Include(x=>x.Items).FirstOrDefaultAsync(x=>x.Id==id);if(o==null)return NotFound();foreach(var line in o.Items){var p=await db.Products.FindAsync(line.ProductId);if(p!=null)p.Stock+=line.Quantity;}db.Orders.Remove(o);await db.SaveChangesAsync();return RedirectToAction(nameof(Orders));}
 }

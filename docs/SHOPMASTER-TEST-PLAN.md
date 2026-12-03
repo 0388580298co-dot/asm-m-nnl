@@ -25,3 +25,7 @@ Ghi PASS/FAIL và ảnh minh chứng sau khi thực thi thật; tài liệu này
 | TC21 | Bấm yêu thích lần nữa | Sản phẩm bị bỏ khỏi danh sách |
 | TC22 | Xóa sản phẩm khỏi trang yêu thích | Sản phẩm biến mất khỏi danh sách |
 | TC23 | Yêu thích sản phẩm đã ngừng bán | Không hiển thị sản phẩm ngừng bán trong danh sách |
+| TC24 | Admin mở Dashboard | Hiển thị số liệu sản phẩm, đơn hàng và doanh thu |
+| TC25 | Dashboard có đơn hoàn tất trong 7 ngày | Biểu đồ hiển thị doanh thu theo ngày |
+| TC26 | Dashboard có sản phẩm tồn kho thấp | Hiển thị đúng số sản phẩm sắp hết và hết hàng |
+| TC27 | Dashboard chưa có đơn hàng | Hiển thị thông báo chưa có đơn, không lỗi trang |

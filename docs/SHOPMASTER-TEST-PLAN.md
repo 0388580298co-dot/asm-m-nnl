@@ -14,3 +14,10 @@
 | TC11 | Kho không đủ | Báo lỗi, không tạo đơn |
 | TC12 | Admin đổi trạng thái | Cập nhật thành công |
 Ghi PASS/FAIL và ảnh minh chứng sau khi thực thi thật; tài liệu này là test plan, không phải kết quả kiểm thử.
+| TC13 | Danh sách sản phẩm có hơn 12 bản ghi | Chỉ hiển thị 12 sản phẩm/trang |
+| TC14 | Chuyển trang khi đang lọc | Giữ nguyên từ khóa, danh mục và kiểu sắp xếp |
+| TC15 | Khách hàng mở Đơn hàng của tôi | Chỉ thấy đơn thuộc tài khoản hiện tại |
+| TC16 | Khách chưa đăng nhập mở Đơn hàng của tôi | Chuyển đến trang đăng nhập |
+| TC17 | Tăng số lượng giỏ vượt tồn kho | Không cho cập nhật, giữ số lượng cũ |
+| TC18 | Sản phẩm bị ngừng bán trong giỏ | Không cho đặt hàng |
+| TC19 | Mở website trên màn hình điện thoại | Bố cục không tràn ngang, thao tác được |

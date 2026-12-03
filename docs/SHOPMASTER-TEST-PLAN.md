@@ -21,3 +21,7 @@ Ghi PASS/FAIL và ảnh minh chứng sau khi thực thi thật; tài liệu này
 | TC17 | Tăng số lượng giỏ vượt tồn kho | Không cho cập nhật, giữ số lượng cũ |
 | TC18 | Sản phẩm bị ngừng bán trong giỏ | Không cho đặt hàng |
 | TC19 | Mở website trên màn hình điện thoại | Bố cục không tràn ngang, thao tác được |
+| TC20 | Thêm sản phẩm vào yêu thích | Sản phẩm xuất hiện trong trang yêu thích |
+| TC21 | Bấm yêu thích lần nữa | Sản phẩm bị bỏ khỏi danh sách |
+| TC22 | Xóa sản phẩm khỏi trang yêu thích | Sản phẩm biến mất khỏi danh sách |
+| TC23 | Yêu thích sản phẩm đã ngừng bán | Không hiển thị sản phẩm ngừng bán trong danh sách |

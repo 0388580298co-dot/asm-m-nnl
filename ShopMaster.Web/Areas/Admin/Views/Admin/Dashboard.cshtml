@@ -1,1 +1,32 @@
-@{ViewData["Title"]="Quản trị";}<h1 class="fw-bold mb-4">Tổng quan quản trị</h1><div class="row g-3"><div class="col-6 col-lg-3"><div class="stat-card"><span>Sản phẩm</span><strong>@ViewBag.Products</strong></div></div><div class="col-6 col-lg-3"><div class="stat-card"><span>Danh mục</span><strong>@ViewBag.Categories</strong></div></div><div class="col-6 col-lg-3"><div class="stat-card"><span>Đơn hàng</span><strong>@ViewBag.Orders</strong></div></div><div class="col-6 col-lg-3"><div class="stat-card"><span>Doanh thu hoàn tất</span><strong>@(((decimal)ViewBag.Revenue).ToString("N0")) ₫</strong></div></div></div><div class="d-flex gap-2 mt-4"><a asp-action="Products" class="btn btn-primary">Sản phẩm</a><a asp-action="Categories" class="btn btn-outline-primary">Danh mục</a><a asp-action="Orders" class="btn btn-outline-primary">Đơn hàng</a></div>
+@{
+ViewData["Title"]="Quản trị";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+ <div><span class="eyebrow">SHOPMASTER ADMIN</span><h1 class="fw-bold mb-1">Tổng quan kinh doanh</h1><p class="text-secondary mb-0">Theo dõi hoạt động cửa hàng và tình trạng kho.</p></div>
+ <span class="badge text-bg-light border">Cập nhật @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+</div>
+<div class="row g-3 mb-4">
+ <div class="col-6 col-xl-3"><div class="stat-card h-100"><span><i class="bi bi-box-seam me-1"></i> Sản phẩm</span><strong>@ViewBag.Products</strong><small class="text-secondary">@ViewBag.Categories danh mục</small></div></div>
+ <div class="col-6 col-xl-3"><div class="stat-card h-100"><span><i class="bi bi-receipt me-1"></i> Tổng đơn hàng</span><strong>@ViewBag.Orders</strong><small class="text-warning">@ViewBag.PendingOrders đơn chờ xử lý</small></div></div>
+ <div class="col-6 col-xl-3"><div class="stat-card h-100"><span><i class="bi bi-cash-coin me-1"></i> Doanh thu hôm nay</span><strong class="fs-4">@(((decimal)ViewBag.TodayRevenue).ToString("N0")) ₫</strong><small class="text-secondary">Đơn đã hoàn thành</small></div></div>
+ <div class="col-6 col-xl-3"><div class="stat-card h-100"><span><i class="bi bi-graph-up-arrow me-1"></i> Tổng doanh thu</span><strong class="fs-4">@(((decimal)ViewBag.Revenue).ToString("N0")) ₫</strong><small class="text-secondary">Đơn đã hoàn thành</small></div></div>
+</div>
+<div class="row g-4">
+ <div class="col-lg-8"><section class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><div><h5 class="fw-bold mb-1">Doanh thu 7 ngày gần nhất</h5><p class="text-secondary small mb-0">Chỉ tính đơn hàng đã hoàn thành</p></div><i class="bi bi-bar-chart-line fs-3 text-primary"></i></div><canvas id="revenueChart" height="115"></canvas></div></section></div>
+ <div class="col-lg-4"><section class="card border-0 shadow-sm rounded-4 h-100"><div class="card-body p-4"><h5 class="fw-bold mb-3">Cảnh báo kho hàng</h5><div class="d-flex justify-content-between py-3 border-bottom"><span><i class="bi bi-exclamation-triangle text-warning me-2"></i>Sắp hết hàng (≤ 5)</span><strong class="text-warning">@ViewBag.LowStock</strong></div><div class="d-flex justify-content-between py-3"><span><i class="bi bi-x-circle text-danger me-2"></i>Hết hàng</span><strong class="text-danger">@ViewBag.OutOfStock</strong></div><a asp-action="Products" class="btn btn-outline-primary w-100 mt-3">Quản lý sản phẩm</a></div></section></div>
+</div>
+<section class="card border-0 shadow-sm rounded-4 mt-4"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Đơn hàng gần đây</h5><a asp-action="Orders" class="small text-decoration-none">Xem tất cả</a></div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Trạng thái</th><th class="text-end">Tổng tiền</th></tr></thead><tbody>
+@foreach(var order in (IEnumerable<Order>)ViewBag.RecentOrders){<tr><td class="fw-semibold">#@order.Id</td><td>@order.CustomerName</td><td>@order.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")</td><td><span class="badge rounded-pill text-bg-light border">@order.Status</span></td><td class="text-end fw-semibold">@order.TotalAmount.ToString("N0") ₫</td></tr>}
+@if(!((IEnumerable<Order>)ViewBag.RecentOrders).Any()){<tr><td colspan="5" class="text-center text-secondary py-4">Chưa có đơn hàng.</td></tr>}
+</tbody></table></div></div></section>
+<div class="d-flex flex-wrap gap-2 mt-4"><a asp-action="Products" class="btn btn-primary"><i class="bi bi-box-seam me-1"></i>Sản phẩm</a><a asp-action="Categories" class="btn btn-outline-primary">Danh mục</a><a asp-action="Orders" class="btn btn-outline-primary">Đơn hàng</a></div>
+@section Scripts{
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const labels=@Html.Raw(ViewBag.RevenueLabels);
+const values=@Html.Raw(ViewBag.RevenueValues);
+const canvas=document.getElementById('revenueChart');
+if(canvas&&window.Chart){new Chart(canvas,{type:'line',data:{labels,datasets:[{label:'Doanh thu (₫)',data:values,borderWidth:3,tension:.35,fill:true}]},options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>new Intl.NumberFormat('vi-VN').format(c.parsed.y)+' ₫'}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>new Intl.NumberFormat('vi-VN',{notation:'compact'}).format(v)+' ₫'}}}}});}
+</script>
+}

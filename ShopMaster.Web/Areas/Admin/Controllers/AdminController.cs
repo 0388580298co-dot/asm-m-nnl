@@ -1,7 +1,22 @@
 using Microsoft.AspNetCore.Authorization;using Microsoft.AspNetCore.Mvc;using Microsoft.EntityFrameworkCore;using ShopMaster.Web.Data;using ShopMaster.Web.Models;
 namespace ShopMaster.Web.Areas.Admin.Controllers;
 [Area("Admin"),Authorize(Roles="Admin")]public class AdminController(ApplicationDbContext db):Controller{
-public async Task<IActionResult> Dashboard(){ViewBag.Products=await db.Products.CountAsync();ViewBag.Categories=await db.Categories.CountAsync();ViewBag.Orders=await db.Orders.CountAsync();ViewBag.Revenue=await db.Orders.Where(x=>x.Status==OrderStatus.Completed).SumAsync(x=>(decimal?)x.TotalAmount)??0;return View();}
+public async Task<IActionResult> Dashboard()
+{
+var today=DateTime.UtcNow.Date;var from=today.AddDays(-6);
+ViewBag.Products=await db.Products.CountAsync();ViewBag.Categories=await db.Categories.CountAsync();ViewBag.Orders=await db.Orders.CountAsync();
+ViewBag.Revenue=await db.Orders.Where(x=>x.Status==OrderStatus.Completed).SumAsync(x=>(decimal?)x.TotalAmount)??0;
+ViewBag.PendingOrders=await db.Orders.CountAsync(x=>x.Status==OrderStatus.Pending);
+ViewBag.LowStock=await db.Products.CountAsync(x=>x.IsActive&&x.Stock>0&&x.Stock<=5);
+ViewBag.OutOfStock=await db.Products.CountAsync(x=>x.IsActive&&x.Stock==0);
+ViewBag.TodayRevenue=await db.Orders.Where(x=>x.CreatedAt>=today&&x.Status==OrderStatus.Completed).SumAsync(x=>(decimal?)x.TotalAmount)??0;
+ViewBag.RecentOrders=await db.Orders.OrderByDescending(x=>x.CreatedAt).Take(6).ToListAsync();
+var daily=await db.Orders.Where(x=>x.CreatedAt>=from&&x.Status==OrderStatus.Completed).GroupBy(x=>x.CreatedAt.Date).Select(g=>new{Date=g.Key,Revenue=g.Sum(x=>x.TotalAmount)}).ToListAsync();
+var labels=Enumerable.Range(0,7).Select(i=>from.AddDays(i).ToString("dd/MM")).ToArray();
+var values=Enumerable.Range(0,7).Select(i=>daily.FirstOrDefault(x=>x.Date==from.AddDays(i))?.Revenue??0m).ToArray();
+ViewBag.RevenueLabels=System.Text.Json.JsonSerializer.Serialize(labels);ViewBag.RevenueValues=System.Text.Json.JsonSerializer.Serialize(values);
+return View();
+}
 public async Task<IActionResult> Products()=>View(await db.Products.Include(x=>x.Category).ToListAsync());
 [HttpGet]public async Task<IActionResult> ProductCreate(){ViewBag.Categories=await db.Categories.ToListAsync();return View(new Product());}
 [HttpPost,ValidateAntiForgeryToken]public async Task<IActionResult> ProductCreate(Product m){if(!ModelState.IsValid){ViewBag.Categories=await db.Categories.ToListAsync();return View(m);}db.Products.Add(m);await db.SaveChangesAsync();return RedirectToAction(nameof(Products));}

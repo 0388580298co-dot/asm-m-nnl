@@ -66,8 +66,8 @@ public class StoreController(ApplicationDbContext db, UserManager<ApplicationUse
         return RedirectToAction(nameof(Wishlist));
     }
 
-    [HttpGet] public IActionResult Login() => View(new LoginViewModel());
-    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Login(LoginViewModel model)
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth"), HttpGet] public IActionResult Login() => View(new LoginViewModel());
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth"), HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Login(LoginViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
         var result = await signIn.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, true);
@@ -79,8 +79,8 @@ public class StoreController(ApplicationDbContext db, UserManager<ApplicationUse
         ModelState.AddModelError("", "Email hoặc mật khẩu không đúng.");
         return View(model);
     }
-    [HttpGet] public IActionResult Register() => View(new RegisterViewModel());
-    [HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Register(RegisterViewModel model)
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth"), HttpGet] public IActionResult Register() => View(new RegisterViewModel());
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth"), HttpPost, ValidateAntiForgeryToken] public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
         var user = new ApplicationUser { UserName = model.Email, Email = model.Email, FullName = model.FullName };

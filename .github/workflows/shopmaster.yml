@@ -1,0 +1,24 @@
+name: ShopMaster ASP.NET Core MVC
+on:
+  push:
+    branches: [ main, feature/shopmaster-dotnet1 ]
+    paths:
+      - 'ShopMaster.Web/**'
+      - '.github/workflows/shopmaster.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'ShopMaster.Web/**'
+      - '.github/workflows/shopmaster.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore ShopMaster.Web/ShopMaster.Web.csproj
+      - name: Build
+        run: dotnet build ShopMaster.Web/ShopMaster.Web.csproj --configuration Release --no-restore

@@ -15,6 +15,13 @@ public sealed class LoginPage : BasePage
         Type(_password, password);
         Click(_loginButton);
     }
+    /// <summary>Đăng nhập và chờ (tường minh) tới khi URL chuyển sang trang inventory.</summary>
+    public bool LoginAndWaitForInventory(string username, string password)
+    {
+        Login(username, password);
+        return WaitForUrlContains("inventory.html");
+    }
+
     public string ErrorMessage => TextOf(_errorMessage);
     public bool HasError => IsVisible(_errorMessage);
 }

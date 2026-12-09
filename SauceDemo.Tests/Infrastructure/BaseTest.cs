@@ -13,7 +13,7 @@ public abstract class BaseTest
     {
         Settings = TestSettings.Load();
         Driver = DriverFactory.Create(Settings);
-        TestContext.Progress.WriteLine($"START {TestContext.CurrentContext.Test.Name}");
+        TestContext.Progress.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] START {TestContext.CurrentContext.Test.Name}");
     }
     [TearDown]
     public void TearDown()
@@ -28,6 +28,7 @@ public abstract class BaseTest
                     Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
                 var path = Path.Combine(directory, $"{safeName}_{DateTime.UtcNow:yyyyMMdd_HHmmss}.png");
                 if (Driver is ITakesScreenshot screenshotDriver) screenshotDriver.GetScreenshot().SaveAsFile(path);
+                TestContext.AddTestAttachment(path, "Failure screenshot");
                 TestContext.Progress.WriteLine($"Failure screenshot: {path}");
             }
         }
@@ -35,7 +36,7 @@ public abstract class BaseTest
         {
             Driver?.Quit();
             Driver?.Dispose();
-            TestContext.Progress.WriteLine($"END {TestContext.CurrentContext.Test.Name}");
+            TestContext.Progress.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] END   {TestContext.CurrentContext.Test.Name} => {TestContext.CurrentContext.Result.Outcome.Status}");
         }
     }
 }

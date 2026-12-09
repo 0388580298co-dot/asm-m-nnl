@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using SauceDemo.Tests.Configuration;
 using SauceDemo.Tests.Infrastructure;
 using SauceDemo.Tests.Pages;
 namespace SauceDemo.Tests.Tests;
@@ -10,7 +11,7 @@ public sealed class PurchaseFlowTests : BaseTest
     {
         var login = new LoginPage(Driver, Settings);
         login.Open(Settings.BaseUrl);
-        login.Login("standard_user", "secret_sauce");
+        login.Login(TestUsers.StandardUser, TestUsers.SharedPassword);
         var inventory = new InventoryPage(Driver, Settings);
         Assert.That(inventory.IsLoaded, Is.True, "User should be redirected to Products page.");
         inventory.AddFirstProductToCart();

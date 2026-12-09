@@ -23,6 +23,8 @@ Framework kiểm thử tự động website [SauceDemo](https://www.saucedemo.co
 │   ├── Tests/
 │   ├── appsettings.json
 │   └── SauceDemo.Tests.csproj
+├── scripts/measure-timing.sh
+├── screenshots/      # bằng chứng nộp bài
 ├── docs/
 └── README.md
 ```
@@ -43,25 +45,34 @@ dotnet test SauceDemo.Tests/SauceDemo.Tests.csproj
 
 Mặc định Chrome chạy headless theo cấu hình trong appsettings.json. Đổi Headless thành false để xem trình duyệt.
 
-## Báo cáo
+## Báo cáo, log, ảnh lỗi
 ```bash
-dotnet test SauceDemo.Tests/SauceDemo.Tests.csproj --logger "trx;LogFileName=tests.trx"
+dotnet test SauceDemo.Tests/SauceDemo.Tests.csproj \
+  --logger "trx;LogFileName=tests.trx" --logger "html;LogFileName=report.html"
 ```
+Báo cáo nằm trong `SauceDemo.Tests/TestResults/`. Mỗi test ghi log `START/END` kèm giờ; khi test rớt,
+ảnh chụp màn hình được lưu vào `screenshots/` cạnh file build và đính kèm vào báo cáo.
 
-Khi test thất bại, framework tự lưu ảnh màn hình trong thư mục screenshots thuộc working directory của test.
+## Đo thời gian tuần tự vs song song
+```bash
+./scripts/measure-timing.sh
+```
 
 ## Nguyên tắc thiết kế
 - Page Object Model: locator được giữ private trong từng Page.
 - Chờ tường minh bằng WebDriverWait; không sử dụng Thread.Sleep.
-- Dữ liệu đăng nhập được đọc từ JSON qua TestCaseSource.
+- Dữ liệu đăng nhập (12 ca: thường / biên / lỗi) đọc từ `TestData/login-cases.json` qua TestCaseSource.
+- Cấu hình ghi đè được bằng biến môi trường, vd `TestSettings__Headless=false dotnet test ...`.
 - Mỗi test có WebDriver riêng; fixture có thể chạy song song.
 
-## Bằng chứng assignment
-Ảnh chạy thực tế 3 lần, kết quả CI xanh/đỏ, Pull Request đã merge và ảnh GitHub profile cần được bổ sung sau khi thực hiện trên môi trường thật. Không dùng ảnh minh họa giả làm bằng chứng.
+## Bằng chứng
+Ảnh nằm trong [screenshots/](screenshots/): chạy xanh 3 lần, báo cáo, CI xanh, CI đỏ, Pull Request, profile.
 
 ## Tài liệu assignment
 - Báo cáo: [docs/ASSIGNMENT-REPORT.md](docs/ASSIGNMENT-REPORT.md)
 - Thẩm định AI: [docs/AI-REVIEW.md](docs/AI-REVIEW.md)
 - Kết quả CI và bằng chứng: [docs/CI-RESULTS.md](docs/CI-RESULTS.md)
+- Quy trình Git/PR/xung đột: [docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md)
+- Chứng minh CI đỏ → xanh: [docs/CI-DEMO.md](docs/CI-DEMO.md)
 
 CI hiện cấu hình chạy toàn bộ suite 3 lần liên tiếp trên mỗi push/PR vào main và lưu TRX artifacts. Xem tab Actions để kiểm tra lần chạy mới nhất.

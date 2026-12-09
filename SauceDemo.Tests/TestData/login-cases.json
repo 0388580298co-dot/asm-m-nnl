@@ -1,8 +1,14 @@
 [
-  {"username":"locked_out_user","password":"secret_sauce","expectedMessage":"Sorry, this user has been locked out."},
-  {"username":"standard_user","password":"wrong_password","expectedMessage":"Username and password do not match any user in this service"},
-  {"username":"","password":"secret_sauce","expectedMessage":"Username is required"},
-  {"username":"standard_user","password":"","expectedMessage":"Password is required"},
-  {"username":"unknown_user","password":"secret_sauce","expectedMessage":"Username and password do not match any user in this service"},
-  {"username":"","password":"","expectedMessage":"Username is required"}
+  {"category":"normal","description":"standard_user dang nhap hop le","username":"standard_user","password":"secret_sauce","expectSuccess":true},
+  {"category":"normal","description":"problem_user dang nhap hop le","username":"problem_user","password":"secret_sauce","expectSuccess":true},
+  {"category":"normal","description":"performance_glitch_user dang nhap cham nhung van thanh cong","username":"performance_glitch_user","password":"secret_sauce","expectSuccess":true},
+  {"category":"boundary","description":"username viet hoa sai kieu (phan biet hoa thuong)","username":"STANDARD_USER","password":"secret_sauce","expectSuccess":false,"expectedMessage":"Username and password do not match any user in this service"},
+  {"category":"boundary","description":"username du khoang trang dau","username":" standard_user","password":"secret_sauce","expectSuccess":false,"expectedMessage":"Username and password do not match any user in this service"},
+  {"category":"boundary","description":"username rat dai 256 ky tu","generateUsernameLength":256,"password":"secret_sauce","expectSuccess":false,"expectedMessage":"Username and password do not match any user in this service"},
+  {"category":"error","description":"tai khoan bi khoa","username":"locked_out_user","password":"secret_sauce","expectSuccess":false,"expectedMessage":"Sorry, this user has been locked out."},
+  {"category":"error","description":"sai mat khau","username":"standard_user","password":"wrong_password","expectSuccess":false,"expectedMessage":"Username and password do not match any user in this service"},
+  {"category":"error","description":"bo trong username","username":"","password":"secret_sauce","expectSuccess":false,"expectedMessage":"Username is required"},
+  {"category":"error","description":"bo trong password","username":"standard_user","password":"","expectSuccess":false,"expectedMessage":"Password is required"},
+  {"category":"error","description":"user khong ton tai","username":"unknown_user","password":"secret_sauce","expectSuccess":false,"expectedMessage":"Username and password do not match any user in this service"},
+  {"category":"error","description":"bo trong ca hai truong","username":"","password":"","expectSuccess":false,"expectedMessage":"Username is required"}
 ]

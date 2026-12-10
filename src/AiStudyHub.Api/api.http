@@ -1,0 +1,53 @@
+@host = http://localhost:5080
+
+### Đăng nhập (lấy accessToken, copy vào @token)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "mentor@studyhub.vn", "password": "Study@2026" }
+
+###
+@token = PASTE_ACCESS_TOKEN_HERE
+
+### Danh sách khóa học (search + filter + sort + phân trang)
+GET {{host}}/api/courses?keyword=ai&level=beginner&sort=rating&page=1&pageSize=9
+
+### Tạo khóa học (Mentor/Admin)
+POST {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Khóa học thử", "description": "Mô tả", "price": 100000, "level": "Beginner", "categoryId": 1 }
+
+### Price <= 0 => 400 với response chuẩn
+POST {{host}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Sai giá", "price": 0, "level": "Beginner", "categoryId": 1 }
+
+### Không token => 401
+GET {{host}}/api/analytics/overview
+
+### Student gọi endpoint của Admin => 403
+GET {{host}}/api/users
+
+### Refresh token (Postman: gửi refreshToken trong body; trình duyệt dùng cookie HttpOnly)
+POST {{host}}/api/auth/refresh-token
+Content-Type: application/json
+
+{ "refreshToken": "PASTE_REFRESH_TOKEN" }
+
+### Chat AI
+POST {{host}}/api/ai/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "lessonId": 1, "message": "Overfitting là gì?" }
+
+### Quiz AI
+POST {{host}}/api/ai/quiz
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "lessonId": 1, "count": 5 }

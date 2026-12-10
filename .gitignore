@@ -11,3 +11,6 @@ TestResults/
 # Ảnh do test tự chụp khi rớt (nằm trong thư mục build) — không commit
 SauceDemo.Tests/**/screenshots/
 # screenshots/ ở thư mục gốc là BẰNG CHỨNG nộp bài: được commit
+
+# AI Study Hub
+appsettings.Local.json

@@ -176,7 +176,7 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    o.OnRejected = (ctx, ct) => ExceptionMiddleware.WriteAsync(ctx.HttpContext, 429, "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.");
+    o.OnRejected = (ctx, ct) => new ValueTask(ExceptionMiddleware.WriteAsync(ctx.HttpContext, 429, "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."));
     // Chống brute-force đăng nhập: theo IP.
     o.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(
         http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
